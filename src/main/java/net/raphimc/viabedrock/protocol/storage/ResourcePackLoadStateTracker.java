@@ -30,6 +30,8 @@ import net.raphimc.viabedrock.api.resourcepack.http.BedrockPackDownloader;
 import net.raphimc.viabedrock.api.resourcepack.http.RemotePackServiceClient;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.ServerboundBedrockPackets;
+import net.raphimc.viabedrock.protocol.data.BedrockDeviation;
+import net.raphimc.viabedrock.protocol.data.BedrockWire;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ResourcePackResponse;
 import net.raphimc.viabedrock.protocol.model.Experiment;
 import net.raphimc.viabedrock.protocol.provider.ResourcePackProvider;
@@ -297,8 +299,15 @@ public class ResourcePackLoadStateTracker extends StoredObject {
                 ViaBedrock.getPlatform().getLogger().log(Level.INFO, "Downloading " + downloadList.size() + " resource packs over the game protocol");
                 final PacketWrapper resourcePackClientResponse = PacketWrapper.create(
                         ServerboundBedrockPackets.RESOURCE_PACK_CLIENT_RESPONSE, tracker.user());
-                resourcePackClientResponse.write(Types.BYTE, (byte) ResourcePackResponse.Downloading.getValue()); // 状态
-                resourcePackClientResponse.write(BedrockTypes.SHORT_LE_STRING_ARRAY, downloadList.stream().map(ResourcePack.Key::toString).toArray(String[]::new)); // 正在下载的包
+                if (BedrockWire.applies(BedrockDeviation.RESOURCE_PACK_STATUS_VARINT)) {
+                    // 2168 起：状态为无符号 varint（状态 - 1）+ 状态名，数组前缀改为无符号 varint
+                    resourcePackClientResponse.write(BedrockTypes.UNSIGNED_VAR_INT, ResourcePackResponse.Downloading.getValue() - 1); // 状态
+                    resourcePackClientResponse.write(BedrockTypes.STRING, "downloading"); // 状态名
+                    resourcePackClientResponse.write(BedrockTypes.STRING_ARRAY, downloadList.stream().map(ResourcePack.Key::toString).toArray(String[]::new)); // 正在下载的包
+                } else {
+                    resourcePackClientResponse.write(Types.BYTE, (byte) ResourcePackResponse.Downloading.getValue()); // 状态
+                    resourcePackClientResponse.write(BedrockTypes.SHORT_LE_STRING_ARRAY, downloadList.stream().map(ResourcePack.Key::toString).toArray(String[]::new)); // 正在下载的包
+                }
                 resourcePackClientResponse.scheduleSendToServer(BedrockProtocol.class);
             } else {
                 sessionLoadFuture.complete(null);
