@@ -252,8 +252,8 @@ public class WorldPackets {
             wrapper.write(Types.STRING, dimensionKey); // 维度名
             wrapper.write(Types.LONG, 0L); // 哈希种子
             final SpectatorCameraTracker spectatorCamera = wrapper.user().get(SpectatorCameraTracker.class);
-            wrapper.write(Types.BYTE, (byte) spectatorCamera.projectJavaGameMode(clientPlayer.javaGameMode()).ordinal()); // 游戏模式
-            wrapper.write(Types.BYTE, (byte) -1); // 上一游戏模式
+            wrapper.write(Types.VAR_INT, spectatorCamera.projectJavaGameMode(clientPlayer.javaGameMode()).ordinal()); // 游戏模式（Java 协议为 VarInt）
+            wrapper.write(Types.OPTIONAL_VAR_INT, null); // 上一游戏模式（可空字段，-1 编码不正确）
             wrapper.write(Types.BOOLEAN, false); // 是否为调试模式
             wrapper.write(Types.BOOLEAN, gameSession.isFlatGenerator()); // 是否为超平坦
             wrapper.write(Types.OPTIONAL_GLOBAL_POSITION, null); // 上次死亡坐标

@@ -1224,8 +1224,8 @@ public class JoinPackets {
         joinGame.write(Types.VAR_INT, chunkTracker.getDimension().ordinal()); // 维度 ID
         joinGame.write(Types.STRING, chunkTracker.getDimension().getKey()); // 维度名称
         joinGame.write(Types.LONG, 0L); // 哈希种子
-        joinGame.write(Types.BYTE, (byte) clientPlayer.javaGameMode().ordinal()); // 游戏模式
-        joinGame.write(Types.BYTE, (byte) -1); // 上一个游戏模式
+        joinGame.write(Types.VAR_INT, clientPlayer.javaGameMode().ordinal()); // 游戏模式（Java 协议为 VarInt）
+        joinGame.write(Types.OPTIONAL_VAR_INT, null); // 上一个游戏模式（可空字段，-1 编码不正确）
         joinGame.write(Types.BOOLEAN, false); // 是否为调试世界
         joinGame.write(Types.BOOLEAN, gameSession.isFlatGenerator()); // 是否为超平坦
         joinGame.write(Types.OPTIONAL_GLOBAL_POSITION, null); // 上次死亡位置
