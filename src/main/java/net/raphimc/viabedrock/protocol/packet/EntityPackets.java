@@ -503,8 +503,8 @@ public class EntityPackets {
                     wrapper.setPacketType(ClientboundPackets26_1.DAMAGE_EVENT);
                     wrapper.write(Types.VAR_INT, entity.javaId()); // 实体 ID
                     wrapper.write(Types.VAR_INT, RegistryUtil.getRegistryIndex(damageTypeRegistry, damageTypeEntry)); // 来源类型
-                    wrapper.write(Types.VAR_INT, 0); // 来源原因 ID
-                    wrapper.write(Types.VAR_INT, 0); // 来源直接 ID
+                    wrapper.write(Types.OPTIONAL_VAR_INT, null); // 来源原因 ID（Java 协议为可空字段，0 会指向错误实体）
+                    wrapper.write(Types.OPTIONAL_VAR_INT, null); // 来源直接 ID（同上）
                     wrapper.write(Types.BOOLEAN, false); // 是否包含来源位置
                     if (entity != entityTracker.getClientPlayer()) {
                         entity.playSound(SharedTypes_Legacy_LevelSoundEvent.Hurt);
