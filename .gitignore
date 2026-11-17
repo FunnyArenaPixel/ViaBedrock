@@ -24,3 +24,4 @@ start_game_dump.bin
 # CI checkout / staged jars
 /viaproxy/
 /dist/
+.mimosa/
