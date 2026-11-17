@@ -25,3 +25,7 @@ start_game_dump.bin
 /viaproxy/
 /dist/
 .mimosa/
+
+# 本地伴生依赖 checkout 与构建缓存（构建时由 tools/build_all.sh 拉取）
+/.ci-dependencies/
+/.github/ci/.gradle/
